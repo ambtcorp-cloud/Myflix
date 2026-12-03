@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyFlix</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0b0c;--fg:#f2f2f2;--dim:#9a9a9a;--line:#232326;--accent:#e50914;--card:#141416}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:center;padding:12px 16px;background:rgba(11,11,12,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.5px;color:var(--accent);white-space:nowrap}
+.logo span{color:var(--fg)}
+header input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--fg);padding:9px 13px;border-radius:9px;font-size:14px;outline:none}
+header input:focus{border-color:#3a3a3f}
+.navbtn{white-space:nowrap;font-size:13px;color:var(--dim);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.navbtn:hover{color:var(--fg);border-color:#3a3a3f}
+main{padding:0 0 60px;min-height:70vh}
+.wrap{padding:0 16px}
+h2.rail{font-size:16px;font-weight:700;padding:22px 16px 10px;letter-spacing:-.2px}
+h2.rail a{font-size:12px;color:var(--dim);font-weight:500;margin-left:8px}
+.row{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;padding:16px}
+.card{width:112px;flex:0 0 auto;position:relative}
+.grid .card{width:auto}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--card);display:block}
+.card:hover img{outline:2px solid #3a3a3f}
+.card .t{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.75);font-size:11px;padding:2px 6px;border-radius:5px;font-weight:600}
+.hero{position:relative;height:min(58vh,420px);display:flex;align-items:flex-end;padding:24px 16px;overflow:hidden}
+.hero img.bd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.hero .sh{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,rgba(11,11,12,.5) 55%,transparent)}
+.hero .in{position:relative;max-width:620px}
+.hero h1{font-size:clamp(22px,6vw,38px);line-height:1.1;letter-spacing:-.8px;margin-bottom:10px}
+.hero p{color:#cfcfcf;font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:14px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin-bottom:14px}
+.meta b{color:#ddd}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;border:0;padding:11px 20px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--card);border:1px solid var(--line);color:var(--fg)}
+.btn:active{transform:scale(.98)}
+.detail{padding:0 16px}
+.detail .top{display:flex;gap:16px;margin-bottom:18px}
+.detail .top img{width:120px;flex:0 0 auto;border-radius:10px;aspect-ratio:2/3;object-fit:cover}
+.detail h1{font-size:22px;line-height:1.15;letter-spacing:-.5px;margin-bottom:8px}
+.detail .ov{color:#c9c9c9;font-size:14px;margin:14px 0 18px;max-width:680px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+.chip:hover{color:var(--fg);border-color:#3a3a3f}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-bottom:14px}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.srv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.srv button{font-size:12.5px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--dim);cursor:pointer}
+.srv button.on{border-color:var(--accent);color:#fff;background:#2a0d10}
+.warn{margin-top:10px;padding:12px 14px;border:1px solid #4a2a10;background:#1a1108;border-radius:9px;font-size:13px;color:#e2b57e}
+.warn a{color:#fff;text-decoration:underline}
+.setup{max-width:460px;margin:12vh auto;padding:0 20px}
+.setup h1{font-size:26px;letter-spacing:-.6px;margin-bottom:8px}
+.setup p{color:var(--dim);font-size:14px;margin-bottom:20px}
+.setup input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--fg);padding:12px 14px;border-radius:9px;font-size:14px;margin-bottom:12px;outline:none}
+.setup small{display:block;color:#6f6f6f;font-size:12px;margin-top:14px;line-height:1.5}
+.err{color:#ff8080;font-size:13px;margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:22px 16px;color:#5f5f5f;font-size:12px;text-align:center}
+select{background:var(--card);color:var(--fg);border:1px solid var(--line);padding:9px 11px;border-radius:8px;font-size:13px;margin-right:8px}
+.skel{background:linear-gradient(90deg,#141416,#1e1e21,#141416);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;aspect-ratio:2/3}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<header>
+  <a href="#/" class="logo">MY<span>FLIX</span></a>
+  <input id="q" type="search" placeholder="Search movies and shows" autocomplete="off">
+  <a href="#/list" class="navbtn">List</a>
+</header>
+<main id="app"></main>
+<footer>Metadata by TMDB. No files hosted. Playback via third-party embeds.</footer>
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const KS='myflix:key', LS='myflix:list', PS='myflix:prov';
+let KEY = localStorage.getItem(KS) || '';
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH = 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#141416"/><text x="150" y="232" fill="#3a3a3f" font-size="15" text-anchor="middle" font-family="sans-serif">no poster</text></svg>');
+const IMG = (p,s='w500') => p ? 'https://image.tmdb.org/t/p/'+s+p : PH;
+
+async function tmdb(path, params={}){
+  const u = new URL('https://api.themoviedb.org/3'+path);
+  const h = {};
+  if (KEY.startsWith('eyJ')) h.Authorization = 'Bearer '+KEY;
+  else u.searchParams.set('api_key', KEY);
+  for (const k in params) if (params[k]!=null) u.searchParams.set(k, params[k]);
+  const r = await fetch(u, {headers:h});
+  if (!r.ok) throw new Error('TMDB '+r.status);
+  return r.json();
+}
+
+const list = () => { try { return JSON.parse(localStorage.getItem(LS))||[] } catch { return [] } };
+const inList = (id,t) => list().some(x=>x.id===+id&&x.type===t);
+function toggleList(item){
+  const l = list();
+  const i = l.findIndex(x=>x.id===item.id&&x.type===item.type);
+  if (i>-1) l.splice(i,1); else l.unshift(item);
+  localStorage.setItem(LS, JSON.stringify(l.slice(0,300)));
+  return i===-1;
+}
+
+function card(it){
+  const t = it.media_type || it.type || 'movie';
+  const title = it.title || it.name || 'Untitled';
+  const date = (it.release_date || it.first_air_date || '').slice(0,4);
+  return `<a class="card" href="#/${t}/${it.id}">
+    <img loading="lazy" src="${IMG(it.poster_path)}" alt="${esc(title)}">
+    ${it.vote_average ? `<span class="badge">${it.vote_average.toFixed(1)}</span>` : ''}
+    <div class="t">${esc(title)}${date?' · '+date:''}</div>
+  </a>`;
+}
+
+function rail(title, path, params, href){
+  return `<h2 class="rail">${esc(title)}${href?`<a href="${href}">see all</a>`:''}</h2>
+    <div class="row" data-rail="${path}" data-p='${esc(JSON.stringify(params||{}))}'>
+      ${Array.from({length:8}).map(()=>'<div class="card"><div class="skel"></div></div>').join('')}
+    </div>`;
+}
+
+async function fillRails(){
+  for (const el of document.querySelectorAll('[data-rail]')){
+    try {
+      const d = await tmdb(el.dataset.rail, JSON.parse(el.dataset.p));
+      const items = (d.results||[]).filter(x=>x.poster_path).slice(0,18);
+      el.innerHTML = items.map(card).join('') || '<div class="t" style="padding:8px 0">Nothing here.</div>';
+    } catch { el.innerHTML = '<div class="t">Failed to load.</div>' }
+  }
+}
+
+const PROVIDERS = [
+  {n:'VidRift', u:(t,id,s,e)=>`https://embed.vidrift.net/${t}/${id}${t==='tv'?`/${s}/${e}`:''}`},
+  {n:'VidSrc', u:(t,id,s,e)=>`https://vidsrc.to/embed/${t}/${id}${t==='tv'?`/${s}/${e}`:''}`},
+  {n:'VidSrc XYZ', u:(t,id,s,e)=>`https://vidsrc.xyz/embed/${t}/${id}${t==='tv'?`/${s}/${e}`:''}`},
+  {n:'EmbedSU', u:(t,id,s,e)=>`https://embed.su/embed/${t}/${id}${t==='tv'?`/${s}/${e}`:''}`}
+];
+
+function setupView(){
+  $('#app').innerHTML = `<div class="setup">
+    <h1>One-time setup</h1>
+    <p>Paste your TMDB API key. It's saved in this browser only.</p>
+    <div class="err" id="e" style="display:none"></div>
+    <input id="k" type="text" placeholder="TMDB API key" autocomplete="off" spellcheck="false">
+    <button class="btn" id="go">Save and start</button>
+    <small>Get one free at themoviedb.org → Settings → API → request a Developer key. Use the short 32-character API Key.</small>
+  </div>`;
+  $('#go').onclick = async () => {
+    const v = $('#k').value.trim();
+    if (!v) return;
+    $('#go').textContent = 'Checking…';
+    try {
+      const r = await fetch('https://api.themoviedb.org/3/configuration'+(v.startsWith('eyJ')?'':'?api_key='+encodeURIComponent(v)), v.startsWith('eyJ')?{headers:{Authorization:'Bearer '+v}}:{});
+      if (!r.ok) throw 0;
+      KEY = v; localStorage.setItem(KS, v);
+      location.hash = '#/'; route(true);
+    } catch {
+      $('#e').textContent = 'That key did not work. Check it and try again.';
+      $('#e').style.display = 'block';
+      $('#go').textContent = 'Save and start';
+    }
+  };
+}
+
+async function homeView(){
+  $('#app').innerHTML = `<div id="hero"></div>
+    ${rail('Trending','/trending/all/week')}
+    ${rail('Popular movies','/movie/popular','','#/discover/movie')}
+    ${rail('Top rated','/movie/top_rated','','#/discover/movie')}
+    ${rail('Popular shows','/tv/popular','','#/discover/tv')}
+    ${rail('Upcoming','/movie/upcoming')}`;
+  fillRails();
+  try {
+    const d = await tmdb('/trending/all/week');
+    const it = (d.results||[]).filter(x=>x.backdrop_path && x.overview);
+    if (!it.length) return;
+    const m = it[Math.floor(Math.random()*it.length)];
+    const t = m.media_type || 'movie';
+    $('#hero').innerHTML = `<div class="hero">
+      <img class="bd" src="${IMG(m.backdrop_path,'w1280')}" alt="">
+      <div class="sh"></div>
+      <div class="in">
+        <h1>${esc(m.title||m.name)}</h1>
+        <div class="meta">${m.vote_average?`<b>${m.vote_average.toFixed(1)}</b>`:''}<span>${(m.release_date||m.first_air_date||'').slice(0,4)}</span><span>${t==='tv'?'Series':'Film'}</span></div>
+        <p>${esc(m.overview)}</p>
+        <a class="btn" href="#/watch/${t}/${m.id}">Play</a>
+        <a class="btn alt" href="#/${t}/${m.id}">Details</a>
+      </div>
+    </div>`;
+  } catch {}
+}
+
+async function detailView(t, id){
+  $('#app').innerHTML = '<div class="wrap" style="padding-top:24px">Loading…</div>';
+  let d, cr;
+  try { d = await tmdb(`/${t}/${id}`) } catch { return $('#app').innerHTML='<div class="wrap" style="padding-top:24px">Not found.</div>' }
+  try { cr = await tmdb(`/${t}/${id}/credits`) } catch { cr = {cast:[]} }
+  const title = d.title || d.name;
+  const date = d.release_date || d.first_air_date || '';
+  const runtime = d.runtime ? `${d.runtime} min` : (d.number_of_seasons ? `${d.number_of_seasons} season${d.number_of_seasons>1?'s':''}` : '');
+  const saved = inList(id,t);
+  $('#app').innerHTML = `<div class="detail">
+    <div class="top">
+      <img src="${IMG(d.poster_path)}" alt="${esc(title)}">
+      <div>
+        <h1>${esc(title)}</h1>
+        <div class="meta">${d.vote_average?`<b>${d.vote_average.toFixed(1)}</b>`:''}<span>${date.slice(0,4)}</span><span>${runtime}</span></div>
+        <a class="btn" href="#/watch/${t}/${id}">Play</a>
+        <button class="btn alt" id="fav" style="margin-left:8px">${saved?'In list':'+ List'}</button>
+      </div>
+    </div>
+    <div class="chips">${(d.genres||[]).map(g=>`<a class="chip" href="#/discover/${t}?g=${g.id}">${esc(g.name)}</a>`).join('')}</div>
+    <p class="ov">${esc(d.overview||'No description.')}</p>
+    ${cr.cast?.length?`<h2 class="rail" style="padding-left:0">Cast</h2><div class="row" style="padding-left:0">${cr.cast.slice(0,12).map(c=>`<div class="card" style="width:88px"><img loading="lazy" src="${IMG(c.profile_path,'w185')}" alt=""><div class="t">${esc(c.name)}</div></div>`).join('')}</div>`:''}
+    <div id="sim"></div>
+  </div>`;
+  $('#fav').onclick = e => {
+    const added = toggleList({id:+id,type:t,title,poster_path:d.poster_path});
+    e.target.textContent = added ? 'In list' : '+ List';
+  };
+  try {
+    const s = await tmdb(`/${t}/${id}/similar`);
+    const items = (s.results||[]).filter(x=>x.poster_path).slice(0,14);
+    if (items.length) $('#sim').innerHTML = `<h2 class="rail" style="padding-left:0">More like this</h2><div class="row" style="padding-left:0">${items.map(card).join('')}</div>`;
+  } catch {}
+}
+
+async function watchView(t, id){
+  let d;
+  try { d = await tmdb(`/${t}/${id}`) } catch { return $('#app').innerHTML='<div class="wrap" style="padding-top:24px">Not found.</div>' }
+  const title = d.title || d.name;
+  let pi = Math.min(+(localStorage.getItem(PS)||0), PROVIDERS.length-1);
+  const seasons = d.number_of_seasons || 1;
+  const eps = 20;
+  $('#app').innerHTML = `<div class="wrap" style="padding-top:16px">
+    <h1 style="font-size:19px;letter-spacing:-.4px;margin-bottom:12px">${esc(title)}</h1>
+    ${t==='tv'?`<div style="margin-bottom:12px"><select id="s">${Array.from({length:seasons},(_,i)=>`<option value="${i+1}">Season ${i+1}</option>`).join('')}</select><select id="e">${Array.from({length:eps},(_,i)=>`<option value="${i+1}">Ep ${i+1}</option>`).join('')}</select></div>`:''}
+    <div class="srv" id="srv">${PROVIDERS.map((p,i)=>`<button data-i="${i}" class="${i===pi?'on':''}">${p.n}</button>`).join('')}</div>
+    <div class="player" id="pl"></div>
+    <div id="warn"></div>
+    <p style="margin-top:14px;font-size:13px"><a href="#/${t}/${id}" style="color:var(--dim)">← Back to details</a></p>
+  </div>`;
+  const load = () => {
+    const s = $('#s')?.value||1, e = $('#e')?.value||1;
+    const url = PROVIDERS[pi].u(t, id, s, e);
+    $('#warn').innerHTML = '';
+    const f = document.createElement('iframe');
+    f.allowFullscreen = true; f.setAttribute('allow','autoplay; fullscreen; encrypted-media; picture-in-picture');
+    f.src = url;
+    const pl = $('#pl'); pl.innerHTML=''; pl.appendChild(f);
+    const timer = setTimeout(() => {
+      $('#warn').innerHTML = `<div class="warn">This server is slow or not responding. Try another one above, or <a href="${url}" target="_blank" rel="noopener">open it in a new tab</a>.</div>`;
+    }, 12000);
+    f.addEventListener('load', ()=>clearTimeout(timer));
+  };
+  $('#srv').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pi = +b.dataset.i; localStorage.setItem(PS, pi);
+    [...$('#srv').children].forEach(x=>x.classList.toggle('on', x===b));
+    load();
+  };
+  if (t==='tv'){ $('#s').onchange = load; $('#e').onchange = load; }
+  load();
+}
+
+async function discoverView(t, g){
+  const label = g ? 'Genre' : (t==='tv'?'Shows':'Movies');
+  $('#app').innerHTML = `<div class="wrap" style="padding-top:20px"><h1 style="font-size:20px;letter-spacing:-.4px">${label}</h1></div><div class="grid" id="g">${Array.from({length:18}).map(()=>'<div class="skel"></div>').join('')}</div>`;
+  try {
+    const d = await tmdb(`/discover/${t}`, {with_genres:g||'', sort_by:'popularity.desc', page:1});
+    $('#g').innerHTML = (d.results||[]).filter(x=>x.poster_path).map(card).join('') || '<p class="t">Nothing here.</p>';
+  } catch { $('#g').innerHTML = '<p class="t">Failed to load.</p>' }
+}
+
+let searchTimer;
+async function searchView(q){
+  $('#app').innerHTML = `<div class="wrap" style="padding-top:20px"><h1 style="font-size:20px">Results for "${esc(q)}"</h1></div><div class="grid" id="g"></div>`;
+  if (!q.trim()) return;
+  try {
+    const d = await tmdb('/search/multi', {query:q, include_adult:'false'});
+    const items = (d.results||[]).filter(x=>(x.media_type==='movie'||x.media_type==='tv') && x.poster_path);
+    $('#g').innerHTML = items.map(card).join('') || '<p class="t" style="padding:16px">Nothing found.</p>';
+  } catch { $('#g').innerHTML = '<p class="t">Failed to load.</p>' }
+}
+
+function listView(){
+  const l = list();
+  $('#app').innerHTML = `<div class="wrap" style="padding-top:20px"><h1 style="font-size:20px">My list</h1></div>
+    <div class="grid">${l.map(card).join('') || '<p class="t" style="padding:16px">Empty. Add something from a title page.</p>'}</div>`;
+}
+
+function route(force){
+  if (!KEY) return setupView();
+  const [_, a, b, c] = (location.hash.slice(1)||'/').split(/[?/]/);
+  const g = new URLSearchParams(location.hash.split('?')[1]||'').get('g');
+  window.scrollTo(0,0);
+  if (!a) return homeView();
+  if (a==='movie'||a==='tv') return b ? detailView(a,b) : homeView();
+  if (a==='watch') return watchView(b,c);
+  if (a==='discover') return discoverView(b||'movie', g);
+  if (a==='search') return searchView(decodeURIComponent(b||''));
+  if (a==='list') return listView();
+  homeView();
+}
+
+$('#q').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  const v = e.target.value.trim();
+  searchTimer = setTimeout(() => { location.hash = '#/search/'+encodeURIComponent(v) }, 450);
+});
+
+window.addEventListener('hashchange', ()=>route());
+route();
+</script>
+</body>
+</html>
